@@ -1,0 +1,83 @@
+name: Check ownership and version
+
+# Runs from the base branch and never checks out or executes code from the pull request,
+# so a contributor cannot weaken this check by editing it in their own PR.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  ownership:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check who changes what, and that versions go up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -uo pipefail
+          lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+          author_lc=$(lc "$AUTHOR"); owner_lc=$(lc "$OWNER")
+          errors=0
+          summary() { printf '%s\n' "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+          fail() { echo "::error::$1"; summary "- ❌ $1"; errors=1; }
+
+          summary "## Ownership and version check"
+          summary "Pull request opened by \`$AUTHOR\`."
+          maint=0
+          if [ "$author_lc" = "$owner_lc" ]; then
+            maint=1
+            summary "Repository owner: any path may be changed. The version check still applies."
+          fi
+
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' > files.tsv \
+            || { fail "Could not list the files of this pull request."; exit 1; }
+
+          while IFS=$'\t' read -r status file prev; do
+            for f in "$file" "$prev"; do
+              [ -z "$f" ] && continue
+              [ "$maint" -eq 1 ] && continue
+              case "$f" in
+                templates/*/*/*)
+                  folder=${f#templates/}; folder=${folder%%/*}
+                  if [ "$(lc "$folder")" != "$author_lc" ]; then
+                    fail "\`$f\` belongs to \`$folder\`, but this pull request was opened by \`$AUTHOR\`."
+                  fi
+                  ;;
+                *)
+                  fail "\`$f\` is not inside \`templates/$AUTHOR/<template-id>/\`. Only the repository owner changes other files."
+                  ;;
+              esac
+            done
+
+            case "$file" in
+              templates/*/*/template.json)
+                if [ "$status" = "modified" ]; then
+                  old=""; new=""
+                  old=$(gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$file?ref=$BASE_SHA" | jq -r '.meta.version // empty') || old=""
+                  new=$(gh api -H "Accept: application/vnd.github.raw" "repos/$HEAD_REPO/contents/$file?ref=$HEAD_SHA" | jq -r '.meta.version // empty') || new=""
+                  if [ -z "$old" ] || [ -z "$new" ]; then
+                    fail "Could not read meta.version of \`$file\` before and after the change."
+                  elif [ "$old" = "$new" ] || [ "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -n1)" != "$new" ]; then
+                    fail "\`$file\`: meta.version must be raised (currently $old, in this PR $new)."
+                  else
+                    summary "- ✅ \`$file\`: version $old → $new"
+                  fi
+                fi
+                ;;
+            esac
+          done < files.tsv
+
+          if [ "$errors" -eq 0 ]; then summary "- ✅ All changed files are allowed."; fi
+          exit "$errors"

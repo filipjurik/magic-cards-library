@@ -1,0 +1,26 @@
+{
+  "magic_cards_index": 1,
+  "generated": "2026-11-28T15:48:20Z",
+  "templates": [
+    {
+      "id": "gauge",
+      "author": "filipjurik",
+      "name": "Gauge",
+      "description": "temperature gauge",
+      "version": "1.0.0",
+      "type": "object",
+      "tags": [
+        "sensor",
+        "temperature"
+      ],
+      "license": "MIT",
+      "min_version": "2.7.0",
+      "path": "templates/filipjurik/gauge/template.json",
+      "preview": null,
+      "size": 3113,
+      "sha256": "e764512793b59f5de83dd4a225755c7607c06cafe0a49553409857ae2448b2d0",
+      "requires": [],
+      "slots": 1
+    }
+  ]
+}

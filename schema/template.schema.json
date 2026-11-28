@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/filipjurik/magic-cards-library/main/schema/template.schema.json",
+  "title": "Magic Cards template",
+  "description": "File format of a Magic Cards template (object or whole card).",
+  "type": "object",
+  "required": ["magic_cards_template", "type", "meta", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "magic_cards_template": { "const": 1, "description": "Format version." },
+    "type": { "enum": ["object", "card"], "description": "A group of objects, or a whole card." },
+    "meta": {
+      "type": "object",
+      "required": ["id", "name", "author", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64, "description": "Unique within the author's folder; lowercase, digits and dashes." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "author": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$", "description": "GitHub username of the author." },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }, "maxItems": 10, "uniqueItems": true },
+        "license": { "type": "string", "description": "SPDX identifier, e.g. MIT or CC-BY-4.0." },
+        "min_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Minimum Magic Cards version." },
+        "created": { "type": "string", "format": "date" }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "description": "Placeholders for entities; in the data they appear as @slot:<id>@.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^s\\d+$" },
+          "domain": { "type": "string" },
+          "label": { "type": "string" },
+          "demo": { "type": "object", "description": "Sample state and attributes used for the preview." }
+        }
+      }
+    },
+    "assets": { "type": "array", "description": "List of images embedded in the payload as data URIs.", "items": { "type": "object" } },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "custom_cards": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "type=object: { objects, state_defs? }; type=card: { config }.",
+      "oneOf": [
+        { "required": ["objects"], "properties": { "objects": { "type": "array" }, "state_defs": {} } },
+        { "required": ["config"], "properties": { "config": { "type": "object" } } }
+      ]
+    }
+  }
+}

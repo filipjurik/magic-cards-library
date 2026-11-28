@@ -1,0 +1,114 @@
+{
+  "magic_cards_template": 1,
+  "type": "object",
+  "meta": {
+    "id": "gauge",
+    "name": "Gauge",
+    "description": "temperature gauge",
+    "author": "filipjurik",
+    "version": "1.0.0",
+    "tags": [
+      "sensor",
+      "temperature"
+    ],
+    "license": "MIT",
+    "min_version": "2.7.0",
+    "created": "2026-11-28"
+  },
+  "slots": [
+    {
+      "id": "s1",
+      "domain": "sensor",
+      "label": "sensor.*temperature*",
+      "demo": {
+        "state": "23.35",
+        "attributes": {
+          "state_class": "measurement",
+          "unit_of_measurement": "°C",
+          "device_class": "temperature",
+          "friendly_name": "Teplota a vlhkosť obývačka Temperature"
+        }
+      }
+    }
+  ],
+  "assets": [],
+  "requires": {
+    "custom_cards": []
+  },
+  "payload": {
+    "objects": [
+      {
+        "id": "gauge_1",
+        "name": "Ukazovateľ 1",
+        "kind": "gauge",
+        "css": {
+          "left": "30px",
+          "top": "21px",
+          "width": "300px",
+          "height": "300px",
+          "color": "rgba(255, 255, 255, 1)",
+          "background": "linear-gradient(135deg, rgba(255, 244, 235, 1) 30%, rgba(241, 235, 255, 1) 100%)",
+          "border-radius": "50%",
+          "box-shadow": "inset 15px 15px 23px 0px rgba(0, 0, 0, 0.15), inset -10px -10px 12px 0px rgba(255, 255, 255, 0.27), 0px 0px 30px 7px rgba(255, 255, 255, 0.44)",
+          "border-style": "solid",
+          "border-width": "3px",
+          "border-color": "rgba(140, 140, 140, 0.14)"
+        },
+        "gauge": {
+          "bands": [
+            {
+              "color": "rgba(223, 230, 236, 1)"
+            },
+            {
+              "color": "rgba(198, 229, 189, 1)",
+              "from": "20"
+            },
+            {
+              "color": "rgba(249, 197, 149, 1)",
+              "from": "22"
+            }
+          ],
+          "min": "15",
+          "max": "35",
+          "start": "-140",
+          "end": "140",
+          "round": true,
+          "width": "24",
+          "rad": "70",
+          "upto": true,
+          "track": "rgba(235, 235, 235, 1)",
+          "ticks": true,
+          "tickGap": "5",
+          "texts": [
+            {
+              "text": "{value}",
+              "font": "unica",
+              "size": "26px",
+              "rotate": "0",
+              "weight": "600",
+              "x": "0",
+              "y": "42",
+              "color": "rgba(179, 179, 179, 1)",
+              "shadow": "3px 3px 3px rgba(0, 0, 0, 0.15)"
+            }
+          ],
+          "needleColor": "rgba(201, 201, 201, 1)",
+          "needleW": "14",
+          "needleLen": "80",
+          "hub": "25",
+          "hubColor": "rgba(201, 201, 201, 1)",
+          "shadow": "4px 4px 7px 0px rgba(255, 255, 255, 0.44), inset 0px 4px 8px 0px rgba(0, 0, 0, 0.05)",
+          "shadowMask": true,
+          "needleShadowUnder": true,
+          "tickColor": "rgba(212, 212, 212, 1)",
+          "tickLen": "6",
+          "tickMinorLen": "3",
+          "tickWidth": "3"
+        },
+        "mask": {},
+        "ostates": [],
+        "entity": "@slot:s1@"
+      }
+    ]
+  }
+}
